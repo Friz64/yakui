@@ -199,10 +199,10 @@ The `yakui-wgpu` crate is a yakui renderer that uses [wgpu].
 [wgpu]: https://wgpu.rs/
 
 ### [`yakui-vulkan`]
-The `yakui-vulkan` crate is a yakui renderer that uses Vulkan via [ash]
+The `yakui-vulkan` crate is a yakui renderer that uses Vulkan via [lye]
 
 [`yakui-vulkan`]: https://crates.io/crates/yakui-vulkan
-[ash]: https://crates.io/crates/ash
+[lye]: https://crates.io/crates/lye
 
 ## Games Using yakui
 There are a handful of games already using yakui for their UI. Here are a couple:

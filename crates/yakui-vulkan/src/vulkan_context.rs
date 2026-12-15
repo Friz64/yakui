@@ -1,4 +1,4 @@
-use ash::vk;
+use lye::vk;
 
 use crate::util::find_memorytype_index;
 
@@ -13,7 +13,7 @@ use crate::util::find_memorytype_index;
 /// See the documentation on each member for specific safety requirements.
 pub struct VulkanContext<'a> {
     /// A valid Vulkan device (see the [crate level documentation](`crate`) for specifics)
-    pub device: &'a ash::Device,
+    pub device: &'a lye::Device,
     /// A queue that can call render and transfer commands
     pub queue: vk::Queue,
     /// Memory properties used for [`crate::YakuiVulkan`]'s allocation commands
@@ -25,7 +25,7 @@ pub struct VulkanContext<'a> {
 impl<'a> VulkanContext<'a> {
     /// Construct a new [`VulkanContext`] wrapper.
     pub fn new(
-        device: &'a ash::Device,
+        device: &'a lye::Device,
         queue: vk::Queue,
         memory_properties: vk::PhysicalDeviceMemoryProperties,
         properties: vk::PhysicalDeviceProperties,
@@ -54,7 +54,7 @@ impl<'a> VulkanContext<'a> {
                         extent: extent.into(),
                         mip_levels: 1,
                         array_layers: 1,
-                        samples: vk::SampleCountFlags::TYPE_1,
+                        samples: vk::SampleCountFlagBits::TYPE_1,
                         tiling: vk::ImageTiling::OPTIMAL,
                         usage: vk::ImageUsageFlags::TRANSFER_DST | vk::ImageUsageFlags::SAMPLED,
                         sharing_mode: vk::SharingMode::EXCLUSIVE,

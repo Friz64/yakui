@@ -7,12 +7,12 @@ mod util;
 mod vulkan_context;
 mod vulkan_texture;
 
-use ash::util::read_spv;
-pub use ash::vk;
 use buffer::Buffer;
 use bytemuck::{Pod, Zeroable, bytes_of};
 pub use descriptors::Descriptors;
-use std::{collections::HashMap, io::Cursor};
+use lye::TaggedStructure;
+pub use lye::vk;
+use std::collections::HashMap;
 pub use vulkan_context::VulkanContext;
 use vulkan_texture::{NO_TEXTURE_ID, UploadQueue};
 pub use vulkan_texture::{VulkanTexture, VulkanTextureCreateInfo};
@@ -133,7 +133,7 @@ impl YakuiVulkan {
     ///
     /// ## Safety
     /// - `vulkan_context` must have valid members
-    /// - the members of `render_surface` must have been created with the same [`ash::Device`] as `vulkan_context`.
+    /// - the members of `render_surface` must have been created with the same [`lye::Device`] as `vulkan_context`.
     pub fn new(vulkan_context: &VulkanContext, options: Options) -> Self {
         let device = vulkan_context.device;
         let descriptors = Descriptors::new(vulkan_context);
@@ -141,15 +141,12 @@ impl YakuiVulkan {
         let index_buffer = Buffer::new(vulkan_context, vk::BufferUsageFlags::INDEX_BUFFER, &[]);
         let vertex_buffer = Buffer::new(vulkan_context, vk::BufferUsageFlags::VERTEX_BUFFER, &[]);
 
-        let mut vertex_spv_file = Cursor::new(&include_bytes!("../shaders/main.vert.spv")[..]);
-        let mut frag_spv_file = Cursor::new(&include_bytes!("../shaders/main.frag.spv")[..]);
-
         let vertex_code =
-            read_spv(&mut vertex_spv_file).expect("Failed to read vertex shader spv file");
+            bytemuck::pod_collect_to_vec(&include_bytes!("../shaders/main.vert.spv")[..]);
         let vertex_shader_info = vk::ShaderModuleCreateInfo::default().code(&vertex_code);
 
         let frag_code =
-            read_spv(&mut frag_spv_file).expect("Failed to read fragment shader spv file");
+            bytemuck::pod_collect_to_vec(&include_bytes!("../shaders/main.frag.spv")[..]);
         let frag_shader_info = vk::ShaderModuleCreateInfo::default().code(&frag_code);
 
         let vertex_shader_module = unsafe {
@@ -184,14 +181,14 @@ impl YakuiVulkan {
             vk::PipelineShaderStageCreateInfo {
                 module: vertex_shader_module,
                 p_name: shader_entry_name.as_ptr(),
-                stage: vk::ShaderStageFlags::VERTEX,
+                stage: vk::ShaderStageFlagBits::VERTEX,
                 ..Default::default()
             },
             vk::PipelineShaderStageCreateInfo {
                 s_type: vk::StructureType::PIPELINE_SHADER_STAGE_CREATE_INFO,
                 module: fragment_shader_module,
                 p_name: shader_entry_name.as_ptr(),
-                stage: vk::ShaderStageFlags::FRAGMENT,
+                stage: vk::ShaderStageFlagBits::FRAGMENT,
                 ..Default::default()
             },
         ];
@@ -243,7 +240,7 @@ impl YakuiVulkan {
             ..Default::default()
         };
         let multisample_state_info = vk::PipelineMultisampleStateCreateInfo {
-            rasterization_samples: vk::SampleCountFlags::TYPE_1,
+            rasterization_samples: vk::SampleCountFlagBits::TYPE_1,
             ..Default::default()
         };
         let noop_stencil_state = vk::StencilOpState {
@@ -302,7 +299,7 @@ impl YakuiVulkan {
             rendering_info_formats = [format];
             rendering_info = vk::PipelineRenderingCreateInfo::default()
                 .color_attachment_formats(&rendering_info_formats);
-            graphic_pipeline_info = graphic_pipeline_info.push_next(&mut rendering_info);
+            graphic_pipeline_info = graphic_pipeline_info.push(&mut rendering_info);
         } else {
             graphic_pipeline_info = graphic_pipeline_info
                 .render_pass(options.render_pass)
@@ -532,7 +529,7 @@ impl YakuiVulkan {
         yakui_core::TextureId::User(self.user_textures.insert(texture).to_bits())
     }
 
-    /// Add a "user managed" texture to this [`YakuiVulkan`] instance from an existing [`ash::vk::Image`].
+    /// Add a "user managed" texture to this [`YakuiVulkan`] instance from an existing [`lye::vk::Image`].
     /// Returns a [`yakui_core::TextureId`] that can be used to refer to the texture in your GUI code.
     ///
     /// ## Safety
@@ -543,13 +540,13 @@ impl YakuiVulkan {
     }
 
     /// Clean up all Vulkan related handles on this instance. You'll probably want to call this when the program ends, but
-    /// before you've cleaned up your [`ash::Device`], or you'll receive warnings from the Vulkan Validation Layers.
+    /// before you've cleaned up your [`lye::Device`], or you'll receive warnings from the Vulkan Validation Layers.
     ///
     /// ## Safety
     /// - After calling this function, this instance will be **unusable**. You **must not** make any further calls on this instance
     ///   or you will have a terrible time.
-    /// - `device` must be the same [`ash::Device`] used to create this instance.
-    pub unsafe fn cleanup(&mut self, device: &ash::Device) {
+    /// - `device` must be the same [`lye::Device`] used to create this instance.
+    pub unsafe fn cleanup(&mut self, device: &lye::Device) {
         unsafe {
             device.device_wait_idle().unwrap();
             self.descriptors.cleanup(device);
@@ -568,7 +565,7 @@ impl YakuiVulkan {
     }
 
     /// Provides access to the descriptors used by `YakuiVulkan` to manage textures.
-    /// Only useful for creating a [`crate::VulkanTexture`] from a pre-existing [`ash::vk::Image`]
+    /// Only useful for creating a [`crate::VulkanTexture`] from a pre-existing [`lye::vk::Image`]
     pub fn descriptors(&mut self) -> &mut Descriptors {
         &mut self.descriptors
     }

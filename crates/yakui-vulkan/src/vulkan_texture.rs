@@ -1,6 +1,6 @@
 use std::{collections::VecDeque, mem};
 
-use ash::vk;
+use lye::vk;
 use yakui_core as yakui;
 
 use crate::{buffer::Buffer, descriptors::Descriptors, vulkan_context::VulkanContext};
@@ -170,7 +170,7 @@ impl VulkanTexture {
         )
     }
 
-    pub(crate) unsafe fn cleanup(&self, device: &ash::Device) {
+    pub(crate) unsafe fn cleanup(&self, device: &lye::Device) {
         unsafe {
             device.destroy_sampler(self.sampler, None);
             device.destroy_image_view(self.view, None);
@@ -322,7 +322,7 @@ impl UploadQueue {
         }
     }
 
-    pub unsafe fn cleanup(&mut self, device: &ash::Device) {
+    pub unsafe fn cleanup(&mut self, device: &lye::Device) {
         unsafe {
             self.phase.cleanup(device);
             while let Some(mut phase) = self.in_flight.pop_front() {
@@ -339,7 +339,7 @@ struct UploadPhase {
 }
 
 impl UploadPhase {
-    unsafe fn cleanup(&mut self, device: &ash::Device) {
+    unsafe fn cleanup(&mut self, device: &lye::Device) {
         unsafe {
             for (buffer, _) in &self.buffers {
                 buffer.cleanup(device);

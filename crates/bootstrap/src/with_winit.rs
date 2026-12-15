@@ -108,7 +108,7 @@ impl<T: ExampleBody> ApplicationHandler for App<T> {
 
             cfg_select! {
                 feature = "vulkan" => {
-                    use ash::vk;
+                    use lye::vk;
 
                     let vulkan_context = yakui_vulkan::VulkanContext::new(
                         &graphics.device,

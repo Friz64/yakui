@@ -1,13 +1,13 @@
-use ash::vk;
+use lye::{TaggedStructure, vk};
 use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 use yakui::{Color, UVec2};
 
 pub struct Graphics {
-    _entry: ash::Entry,
-    pub device: ash::Device,
+    _entry: lye::Entry,
+    pub device: lye::Device,
     physical_device: vk::PhysicalDevice,
-    instance: ash::Instance,
-    surface_loader: ash::khr::surface::Instance,
+    instance: lye::Instance,
+    surface_loader: lye::khr::surface::Instance,
     pub device_memory_properties: vk::PhysicalDeviceMemoryProperties,
     pub device_properties: vk::PhysicalDeviceProperties,
 
@@ -36,7 +36,7 @@ pub struct Graphics {
 
 impl Graphics {
     /// Bring up all the Vulkan pomp and ceremony required to render things.
-    /// Vulkan Broadly lifted from: https://github.com/ash-rs/ash/blob/0.37.2/examples/src/lib.rs
+    /// Vulkan Broadly lifted from: https://github.com/lye-rs/lye/blob/0.37.2/examples/src/lib.rs
     ///
     /// `async` to match signature with [`wgpu::Graphics::new`](crate::graphics::wgpu::Graphics::new).
     pub async fn new<T: HasDisplayHandle + HasWindowHandle>(
@@ -52,7 +52,7 @@ impl Graphics {
             );
         }
 
-        let entry = unsafe { ash::Entry::load().expect("failed to load Vulkan") };
+        let entry = unsafe { lye::Entry::load().expect("failed to load Vulkan") };
         let app_name = c"Yakui Vulkan Test";
 
         let appinfo = vk::ApplicationInfo::default()
@@ -64,12 +64,12 @@ impl Graphics {
 
         #[allow(unused_mut)]
         let mut extension_names =
-            ash_window::enumerate_required_extensions(window.display_handle().unwrap().as_raw())
+            lye_window::enumerate_required_extensions(window.display_handle().unwrap().as_raw())
                 .unwrap()
                 .to_vec();
 
         #[cfg(target_os = "macos")]
-        extension_names.push(ash::khr::portability_enumeration::NAME.as_ptr());
+        extension_names.push(lye::khr::portability_enumeration::NAME.as_ptr());
 
         let create_flags = if cfg!(target_os = "macos") {
             vk::InstanceCreateFlags::ENUMERATE_PORTABILITY_KHR
@@ -89,13 +89,13 @@ impl Graphics {
         };
 
         let surface = unsafe {
-            ash_window::create_surface(
+            lye_window::SurfaceFactory::new(
                 &entry,
                 &instance,
                 window.display_handle().unwrap().as_raw(),
-                window.window_handle().unwrap().as_raw(),
-                None,
             )
+            .unwrap()
+            .create_surface(window.window_handle().unwrap().as_raw(), None)
             .unwrap()
         };
 
@@ -104,7 +104,7 @@ impl Graphics {
                 .enumerate_physical_devices()
                 .expect("Physical device error")
         };
-        let surface_loader = ash::khr::surface::Instance::new(&entry, &instance);
+        let surface_loader = lye::khr::surface::Instance::load(&entry, &instance);
         let (physical_device, queue_family_index) = unsafe {
             pdevices
                 .iter()
@@ -135,10 +135,10 @@ impl Graphics {
         let queue_family_index = queue_family_index as u32;
 
         #[allow(unused_mut)]
-        let mut device_exts = vec![ash::khr::swapchain::NAME.as_ptr()];
+        let mut device_exts = vec![lye::khr::swapchain::NAME.as_ptr()];
 
         #[cfg(target_os = "macos")]
-        device_exts.push(ash::khr::portability_subset::NAME.as_ptr());
+        device_exts.push(lye::khr::portability_subset::NAME.as_ptr());
 
         let priorities = [1.0];
 
@@ -154,7 +154,7 @@ impl Graphics {
         let device_create_info = vk::DeviceCreateInfo::default()
             .queue_create_infos(std::slice::from_ref(&queue_info))
             .enabled_extension_names(&device_exts)
-            .push_next(&mut descriptor_indexing_features);
+            .push(&mut descriptor_indexing_features);
 
         let device = unsafe {
             instance
@@ -197,7 +197,7 @@ impl Graphics {
             .cloned()
             .find(|&mode| mode == vk::PresentModeKHR::MAILBOX)
             .unwrap_or(vk::PresentModeKHR::FIFO);
-        let swapchain_loader = ash::khr::swapchain::Device::new(&instance, &device);
+        let swapchain_loader = lye::khr::swapchain::Device::load(&instance, &device);
 
         let swapchain_info = SwapchainInfo::new(
             swapchain_loader,
@@ -212,7 +212,7 @@ impl Graphics {
 
         let renderpass_attachments = [vk::AttachmentDescription {
             format: swapchain_info.surface_format.format,
-            samples: vk::SampleCountFlags::TYPE_1,
+            samples: vk::SampleCountFlagBits::TYPE_1,
             load_op: vk::AttachmentLoadOp::CLEAR,
             store_op: vk::AttachmentStoreOp::STORE,
             final_layout: vk::ImageLayout::PRESENT_SRC_KHR,
@@ -554,7 +554,7 @@ impl Graphics {
 }
 
 fn create_swapchain(
-    device: &ash::Device,
+    device: &lye::Device,
     previous_swapchain: Option<vk::SwapchainKHR>,
     swapchain_info: &SwapchainInfo,
 ) -> (vk::SwapchainKHR, Vec<vk::ImageView>) {
@@ -575,8 +575,8 @@ fn create_swapchain(
         .image_extent(*surface_resolution)
         .image_usage(vk::ImageUsageFlags::COLOR_ATTACHMENT)
         .image_sharing_mode(vk::SharingMode::EXCLUSIVE)
-        .pre_transform(vk::SurfaceTransformFlagsKHR::IDENTITY)
-        .composite_alpha(vk::CompositeAlphaFlagsKHR::OPAQUE)
+        .pre_transform(vk::SurfaceTransformFlagBitsKHR::IDENTITY)
+        .composite_alpha(vk::CompositeAlphaFlagBitsKHR::OPAQUE)
         .present_mode(*present_mode)
         .clipped(true)
         .image_array_layers(1);
@@ -642,7 +642,7 @@ impl Drop for Graphics {
 }
 
 struct SwapchainInfo {
-    pub swapchain_loader: ash::khr::swapchain::Device,
+    pub swapchain_loader: lye::khr::swapchain::Device,
     pub surface_format: vk::SurfaceFormatKHR,
     pub surface_resolution: vk::Extent2D,
     pub present_mode: vk::PresentModeKHR,
@@ -652,7 +652,7 @@ struct SwapchainInfo {
 
 impl SwapchainInfo {
     pub fn new(
-        swapchain_loader: ash::khr::swapchain::Device,
+        swapchain_loader: lye::khr::swapchain::Device,
         surface_format: vk::SurfaceFormatKHR,
         surface_resolution: vk::Extent2D,
         present_mode: vk::PresentModeKHR,
@@ -674,7 +674,7 @@ fn create_framebuffers(
     views: &[vk::ImageView],
     extent: vk::Extent2D,
     render_pass: vk::RenderPass,
-    device: &ash::Device,
+    device: &lye::Device,
 ) -> Vec<vk::Framebuffer> {
     let framebuffers: Vec<vk::Framebuffer> = views
         .iter()

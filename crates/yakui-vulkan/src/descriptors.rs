@@ -1,4 +1,4 @@
-use ash::vk;
+use lye::{TaggedStructure, vk};
 
 use crate::vulkan_context::VulkanContext;
 
@@ -44,7 +44,7 @@ impl Descriptors {
                         ..Default::default()
                     }])
                     .flags(vk::DescriptorSetLayoutCreateFlags::UPDATE_AFTER_BIND_POOL)
-                    .push_next(&mut binding_flags),
+                    .push(&mut binding_flags),
                 None,
             )
         }
@@ -98,7 +98,7 @@ impl Descriptors {
 
     /// ## Safety
     /// Descriptors will be unusable after this function has been called.
-    pub unsafe fn cleanup(&self, device: &ash::Device) {
+    pub unsafe fn cleanup(&self, device: &lye::Device) {
         unsafe {
             device.destroy_descriptor_set_layout(self.layout, None);
             device.destroy_descriptor_pool(self.pool, None);

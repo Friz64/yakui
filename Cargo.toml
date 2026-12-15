@@ -15,8 +15,11 @@ image = { version = "0.25.10", default-features = false }
 insta = "1.47.2"
 
 wgpu = "30.0.0"
-ash = { version = "0.38.0", default-features = false, features = ["std"] }
-ash-window = "0.13.0"
+lye = { version = "0.1.0", default-features = false, features = [
+    "std",
+    "debug",
+] }
+lye-window = "0.1.0"
 
 # remember to update the version pin in .github/deps/action.yml
 # the version range can be found in the documentation of `sdl3-sys`

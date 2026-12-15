@@ -6,7 +6,7 @@ edition = "2024"
 
 [features]
 profile = ["profiling/profile-with-tracy", "tracy-client"]
-vulkan = ["dep:yakui-vulkan", "dep:ash", "dep:ash-window"]
+vulkan = ["dep:yakui-vulkan", "dep:lye", "dep:lye-window"]
 wgpu = ["dep:yakui-wgpu", "dep:wgpu"]
 default = ["wgpu"]
 
@@ -22,8 +22,8 @@ pollster.workspace = true
 image = { workspace = true, features = ["jpeg", "png"] }
 
 wgpu = { workspace = true, optional = true }
-ash = { workspace = true, optional = true }
-ash-window = { workspace = true, optional = true }
+lye = { workspace = true, optional = true }
+lye-window = { workspace = true, optional = true }
 
 winit = { workspace = true, default-features = true }
 raw-window-handle.workspace = true

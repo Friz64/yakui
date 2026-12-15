@@ -12,12 +12,12 @@ yakui-core = { path = "../yakui-core", version = "0.3.0" }
 bytemuck.workspace = true
 thunderdome.workspace = true
 
-ash.workspace = true
+lye.workspace = true
 
 [dev-dependencies]
 yakui = { path = "../yakui", version = "0.3.0" }
 
-ash = { workspace = true, features = ["loaded"] }
-ash-window.workspace = true
+lye = { workspace = true, features = ["loaded"] }
+lye-window.workspace = true
 
 winit.workspace = true

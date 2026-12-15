@@ -1,4 +1,4 @@
-use ash::vk;
+use lye::vk;
 
 pub(crate) fn find_memorytype_index(
     memory_req: &vk::MemoryRequirements,

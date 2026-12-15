@@ -1,4 +1,4 @@
-use ash::vk;
+use lye::vk;
 
 use crate::{util::find_memorytype_index, vulkan_context::VulkanContext};
 
@@ -97,7 +97,7 @@ impl<T: Copy> Buffer<T> {
 
     /// ## Safety
     /// Buffer will be unusable after this function has been called.
-    pub unsafe fn cleanup(&self, device: &ash::Device) {
+    pub unsafe fn cleanup(&self, device: &lye::Device) {
         unsafe {
             device.unmap_memory(self.memory);
             device.free_memory(self.memory, None);
