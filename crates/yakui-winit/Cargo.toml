@@ -9,5 +9,8 @@ edition = "2024"
 [dependencies]
 yakui-core = { path = "../yakui-core", version = "0.3.0" }
 
-# TODO: Disable all default features once supported (https://github.com/rust-windowing/winit/issues/3174)
-winit = { workspace = true, features = ["x11"] }
+# x11 is deprecated!!!!!
+winit = { workspace = true, default-features = false, features = [
+    "wayland",
+    "wayland-csd-adwaita",
+] }

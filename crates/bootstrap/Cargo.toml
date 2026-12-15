@@ -8,7 +8,7 @@ edition = "2024"
 profile = ["profiling/profile-with-tracy", "tracy-client"]
 vulkan = ["dep:yakui-vulkan", "dep:lye", "dep:lye-window"]
 wgpu = ["dep:yakui-wgpu", "dep:wgpu"]
-default = ["wgpu"]
+default = ["vulkan"]
 
 [dependencies]
 yakui = { path = "../yakui" }
