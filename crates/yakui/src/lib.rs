@@ -15,3 +15,6 @@ pub use yakui_widgets::shorthand::*;
 pub use yakui_widgets::style;
 pub use yakui_widgets::text_renderer;
 pub use yakui_widgets::util;
+
+#[cfg(feature = "smithay-clipboard")]
+pub use yakui_widgets::provide_display;

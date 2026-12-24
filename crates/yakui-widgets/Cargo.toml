@@ -7,7 +7,9 @@ repository = "https://github.com/SecondHalfGames/yakui"
 edition = "2024"
 
 [features]
-default = ["default-fonts"]
+default = ["default-fonts", "dep:arboard", "smithay-clipboard"]
+arboard = ["dep:arboard"]
+smithay-clipboard = ["dep:smithay-clipboard", "dep:raw-window-handle"]
 
 # Include built-in fonts.
 default-fonts = []
@@ -27,7 +29,11 @@ log.workspace = true
 thunderdome.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
-arboard = "3.6.1"
+arboard = { version = "3.6.1", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+smithay-clipboard = { version = "0.7", optional = true }
+raw-window-handle = { version = "0.6", optional = true }
 
 [dev-dependencies]
 yakui = { path = "../yakui" }

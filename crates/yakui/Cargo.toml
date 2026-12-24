@@ -7,8 +7,10 @@ repository = "https://github.com/SecondHalfGames/yakui"
 edition = "2024"
 
 [features]
-default = ["default-fonts"]
+default = ["default-fonts", "arboard"]
 default-fonts = ["yakui-widgets/default-fonts"]
+arboard = ["yakui-widgets/arboard"]
+smithay-clipboard = ["yakui-widgets/smithay-clipboard"]
 
 [dependencies]
 yakui-core = { path = "../yakui-core", version = "0.3.0" }

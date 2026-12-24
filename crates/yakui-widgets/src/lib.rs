@@ -9,16 +9,8 @@ mod ignore_debug;
 
 pub mod util;
 
-// Stubbed out implementation awaiting:
-// https://github.com/1Password/arboard/pull/103
-// https://github.com/1Password/arboard/pull/171
-#[cfg_attr(
-    not(any(target_os = "linux", target_os = "macos", target_os = "windows")),
-    path = "clipboard_stub.rs"
-)]
-pub mod clipboard;
-
 pub mod border;
+pub mod clipboard;
 pub mod colors;
 pub mod font;
 pub mod shapes;
@@ -27,9 +19,12 @@ pub mod style;
 pub mod text_renderer;
 pub mod widgets;
 
+use crate::clipboard::ClipboardHolder;
+
 pub use self::shorthand::*;
 
 pub use cosmic_text;
+use yakui_core::Yakui;
 
 #[doc(hidden)]
 pub struct DocTest {
@@ -47,5 +42,19 @@ impl DocTest {
 impl Drop for DocTest {
     fn drop(&mut self) {
         self.state.finish();
+    }
+}
+
+#[cfg(feature = "smithay-clipboard")]
+/// TODO: is this really safe??
+pub fn provide_display(_yak: &mut Yakui, _display: &impl raw_window_handle::HasDisplayHandle) {
+    match _display.display_handle() {
+        Ok(handle) => {
+            let clipboard = _yak.dom().get_global_or_init(ClipboardHolder::default);
+            unsafe { clipboard.provide_display(handle.as_raw()) }
+        }
+        Err(err) => {
+            log::error!("Failed to get display handle: {err:?}");
+        }
     }
 }
