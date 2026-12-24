@@ -2,8 +2,6 @@ mod common;
 mod custom_texture;
 mod graphics;
 
-#[cfg(not(target_arch = "wasm32"))]
-mod with_sdl3;
 mod with_winit;
 
 use std::fmt::Write;
@@ -70,20 +68,5 @@ fn run(body: impl ExampleBody) {
         commands: Vec::new(),
     };
 
-    let backend = get_backend();
-    println!("Using windowing library {backend:?}");
-
-    match backend {
-        BootstrapBackend::Winit => {
-            crate::with_winit::run(yak, state, title, body);
-        }
-
-        BootstrapBackend::Sdl3 => {
-            #[cfg(not(target_arch = "wasm32"))]
-            crate::with_sdl3::run(yak, state, title, body);
-
-            #[cfg(target_arch = "wasm32")]
-            panic!("SDL3 backend is not supported on wasm target!")
-        }
-    }
+    crate::with_winit::run(yak, state, title, body);
 }

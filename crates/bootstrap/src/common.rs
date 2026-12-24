@@ -115,20 +115,6 @@ pub fn get_sample_count() -> u32 {
 #[derive(Debug)]
 pub enum BootstrapBackend {
     Winit,
-    Sdl3,
-}
-
-pub fn get_backend() -> BootstrapBackend {
-    std::env::var("YAKUI_WINDOW_LIB")
-        .ok()
-        .map(|s| match s.as_str() {
-            "winit" => BootstrapBackend::Winit,
-            "sdl3" => BootstrapBackend::Sdl3,
-            _ => panic!(
-                "Unknown window library '{s}'; valid window libraries are 'winit' and 'sdl3'"
-            ),
-        })
-        .unwrap_or(BootstrapBackend::Winit)
 }
 
 #[derive(Debug)]

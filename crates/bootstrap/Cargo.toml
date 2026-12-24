@@ -39,8 +39,3 @@ wasm-bindgen = "0.2.118"
 wasm-bindgen-futures = "0.4.68"
 web-sys = "0.3.95"
 web-time = "1.1.0"
-
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-yakui-sdl3 = { path = "../yakui-sdl3" }
-
-sdl3 = { workspace = true, features = ["raw-window-handle", "build-from-source"] }
